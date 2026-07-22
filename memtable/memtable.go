@@ -18,6 +18,16 @@ type Entry struct {
 	Value []byte
 }
 
+// RLock acquires the read lock.
+func (m *Memtable) RLock() {
+	m.mu.RLock()
+}
+
+// RUnlock releases the read lock.
+func (m *Memtable) RUnlock() {
+	m.mu.RUnlock()
+}
+
 // New creates a fresh Memtable.
 func New() *Memtable {
 	return &Memtable{
@@ -68,7 +78,5 @@ func (m *Memtable) ApproximateSize() int {
 
 // Iterator returns an iterator over the memtable.
 func (m *Memtable) Iterator() *Iterator {
-	m.mu.RLock()
-	defer m.mu.RUnlock()
 	return m.skiplist.NewIterator()
 }
