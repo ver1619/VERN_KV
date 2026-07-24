@@ -21,24 +21,26 @@ type WAL struct {
 	mu           sync.Mutex
 	dir          string
 	maxSegmentSz int64
+	syncWrites   bool
 	active       *Segment
 	activeNum    uint64
 	segments     map[uint64]*Segment
 }
 
-// OpenWAL opens or creates a WAL.
-func OpenWAL(dir string, maxSegmentSize int64) (*WAL, error) {
+// OpenWAL opens or creates a WAL with configurable syncWrites option.
+func OpenWAL(dir string, maxSegmentSize int64, syncWrites bool) (*WAL, error) {
 	if maxSegmentSize <= 0 {
 		maxSegmentSize = defaultSegmentSize
 	}
 
-	if err := os.MkdirAll(dir, 0755); err != nil {
+	if err := os.MkdirAll(dir, 0700); err != nil {
 		return nil, err
 	}
 
 	w := &WAL{
 		dir:          dir,
 		maxSegmentSz: maxSegmentSize,
+		syncWrites:   syncWrites,
 		segments:     make(map[uint64]*Segment),
 	}
 
@@ -55,7 +57,7 @@ func OpenWAL(dir string, maxSegmentSize int64) (*WAL, error) {
 	return w, nil
 }
 
-// Append writes a batch to the log.
+// Append writes a batch to the log and optionally syncs to disk if syncWrites is enabled.
 func (w *WAL) Append(batch Batch) error {
 	record, err := EncodeRecord(batch)
 	if err != nil {
@@ -72,7 +74,14 @@ func (w *WAL) Append(batch Batch) error {
 		}
 	}
 
-	return w.active.Append(record)
+	if err := w.active.Append(record); err != nil {
+		return err
+	}
+
+	if w.syncWrites {
+		return w.active.Sync()
+	}
+	return nil
 }
 
 // Sync flushes the active segment.
@@ -80,6 +89,13 @@ func (w *WAL) Sync() error {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	return w.active.Sync()
+}
+
+// SetSyncWrites dynamically updates the sync mode.
+func (w *WAL) SetSyncWrites(enabled bool) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.syncWrites = enabled
 }
 
 // Close closes all segments.
@@ -111,6 +127,37 @@ func (w *WAL) Segments() []string {
 		paths = append(paths, w.segmentPath(n))
 	}
 	return paths
+}
+
+// WALStats holds WAL metrics.
+type WALStats struct {
+	SegmentCount int
+	TotalSize    int64
+	ActiveName   string
+	SyncWrites   bool
+}
+
+// Stats returns WAL operational stats.
+func (w *WAL) Stats() WALStats {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+
+	var totalSize int64
+	for _, seg := range w.segments {
+		totalSize += seg.Size()
+	}
+
+	activeName := ""
+	if w.active != nil {
+		activeName = fmt.Sprintf("wal_%06d.log", w.activeNum)
+	}
+
+	return WALStats{
+		SegmentCount: len(w.segments),
+		TotalSize:    totalSize,
+		ActiveName:   activeName,
+		SyncWrites:   w.syncWrites,
+	}
 }
 
 /* ---------- Internal Helpers ---------- */

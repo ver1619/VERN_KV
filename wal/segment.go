@@ -24,7 +24,7 @@ func OpenSegment(path string) (*Segment, error) {
 	file, err := os.OpenFile(
 		path,
 		os.O_CREATE|os.O_RDWR|os.O_APPEND,
-		0644,
+		0600,
 	)
 	if err != nil {
 		return nil, err

@@ -8,7 +8,7 @@ import (
 func TestWALAppendAndRotate(t *testing.T) {
 	dir := t.TempDir()
 
-	w, err := OpenWAL(dir, 64)
+	w, err := OpenWAL(dir, 64, true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,7 +45,7 @@ func TestWALAppendAndRotate(t *testing.T) {
 func TestWALReopen(t *testing.T) {
 	dir := t.TempDir()
 
-	w1, _ := OpenWAL(dir, 64)
+	w1, _ := OpenWAL(dir, 64, true)
 	w1.Append(Batch{
 		SeqStart: 1,
 		Records: []LogicalRecord{
@@ -55,7 +55,7 @@ func TestWALReopen(t *testing.T) {
 	w1.Sync()
 	w1.Close()
 
-	w2, err := OpenWAL(dir, 64)
+	w2, err := OpenWAL(dir, 64, true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -68,7 +68,7 @@ func TestWALReopen(t *testing.T) {
 func TestWALCloseClosesAllSegments(t *testing.T) {
 	dir := t.TempDir()
 
-	w, _ := OpenWAL(dir, 32)
+	w, _ := OpenWAL(dir, 32, true)
 	w.Append(Batch{
 		SeqStart: 1,
 		Records: []LogicalRecord{
