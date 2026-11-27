@@ -7,7 +7,42 @@
 ![Platforms](https://img.shields.io/badge/Platforms-Linux%20%7C%20Windows-0f766e?style=flat-square)
 [![License](https://img.shields.io/badge/License-Apache%202.0-eab308?style=flat-square)](LICENSE)
 
+<p align="center">
+  <img 
+    src="./logo.jpg"
+    alt="VernKV logo"
+    width="300"
+  >
+</p>
+
 An embeddable, pure-Go **LSM-Tree Key-Value & Vector Search Database** for **Linux and Windows**, with a CLI, HTTP/RESP2 server, and Python AI SDK (`vernkv`).
+
+---
+
+## Architecture
+
+<div align="center">
+
+```mermaid
+flowchart TD
+    Clients["Clients (Python vernkv / CLI / HTTP REST / RESP2 / Go)"]
+    Server["Network Server (server/) & CLI (cmd/)"]
+    Engine["Core Engine (engine/) + Cross-Process LOCK + kv_vault"]
+    WAL["WAL Group Commit (wal/)"]
+    Mem["Memtable SkipList (memtable/)"]
+    Vec["Pure-Go Vector Index: Flat & HNSW (vector/)"]
+    SST["SSTables L0..L6 + Bloom Filters & Codecs (sstable/)"]
+    Man["Atomic MANIFEST (manifest/)"]
+
+    Clients --> Server
+    Server --> Engine
+    Server --> Vec
+    Engine --> WAL --> Mem
+    Vec -.->|"Atomic WriteBatch (_vec:, _vmeta:, _vdoc:)"| Engine
+    Mem -->|"Flush & Compaction"| SST --> Man
+```
+
+</div>
 
 ---
 

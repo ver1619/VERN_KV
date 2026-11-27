@@ -50,6 +50,12 @@ def _build_metadata(pyproject: dict, version: str, readme: str) -> str:
     ]
     for dep in proj.get("dependencies", []):
         lines.append(f"Requires-Dist: {dep}")
+    for label, url in proj.get("urls", {}).items():
+        lines.append(f"Project-URL: {label}, {url}")
+    if proj.get("keywords"):
+        lines.append(f"Keywords: {','.join(proj['keywords'])}")
+    for clf in proj.get("classifiers", []):
+        lines.append(f"Classifier: {clf}")
 
     opt_deps: dict[str, list[str]] = proj.get("optional-dependencies", {})
     for extra_name in opt_deps:
@@ -102,7 +108,9 @@ def build_wheel(repo_root: Path, out_dir: Path, target_name: str, version_overri
             raise RuntimeError(f"go build failed for {target_name}:\n{res.stderr}")
 
         sdk_src = repo_root / "sdk" / "python" / "src" / pkg_name
-        readme_path = repo_root / "README.md"
+        readme_path = repo_root / "sdk" / "python" / "README.md"
+        if not readme_path.is_file():
+            readme_path = repo_root / "README.md"
         readme = readme_path.read_text(encoding="utf-8") if readme_path.is_file() else ""
 
         records: list[tuple[str, str, int]] = []

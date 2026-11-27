@@ -1,6 +1,6 @@
 BINARY_DIR ?= bin
 DIST_DIR   ?= dist
-VERSION    ?= 1.0.0
+VERSION    ?= 1.0.0.post1
 
 .PHONY: help build wheel wheels release test test-go test-py clean
 
