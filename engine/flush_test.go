@@ -31,12 +31,14 @@ func TestFlushRecovery(t *testing.T) {
 	dir := t.TempDir()
 
 	{
-		db, _ := Open(dir)
+		db, err := Open(dir)
+		if err != nil {
+			t.Fatalf("Open: %v", err)
+		}
 		db.Put([]byte("a"), []byte("val1"))
 		db.freezeMemtable()
 
-		db.wal.Close()
-		db.manifest.Close()
+		db.simulateCrashForTest()
 	}
 
 	{
@@ -44,6 +46,7 @@ func TestFlushRecovery(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Reopen failed: %v", err)
 		}
+		defer db.Close()
 
 		tables := db.version.GetAllTables()
 		if len(tables) != 1 {

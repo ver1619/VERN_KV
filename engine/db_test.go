@@ -11,6 +11,7 @@ func TestDBPutGetDelete(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer db.Close()
 
 	// Verify Put.
 	if err := db.Put([]byte("a"), []byte("1")); err != nil {
@@ -42,14 +43,19 @@ func TestDBRecovery(t *testing.T) {
 	dir := t.TempDir()
 
 	{
-		db, _ := Open(dir)
+		db, err := Open(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
 		db.Put([]byte("x"), []byte("y"))
+		db.simulateCrashForTest()
 	}
 
 	db2, err := Open(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer db2.Close()
 
 	val, err := db2.Get([]byte("x"))
 	if err != nil {
@@ -67,6 +73,7 @@ func TestGetWithSnapshot(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer db.Close()
 
 	db.Put([]byte("a"), []byte("v1"))
 
@@ -96,7 +103,11 @@ func TestGetWithSnapshot(t *testing.T) {
 func TestSnapshotDeleteVisibility(t *testing.T) {
 	dir := t.TempDir()
 
-	db, _ := Open(dir)
+	db, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
 	db.Put([]byte("x"), []byte("1"))
 
 	snap := db.GetSnapshot()

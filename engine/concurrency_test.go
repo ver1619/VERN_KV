@@ -57,6 +57,7 @@ func TestConcurrencySWMR(t *testing.T) {
 					count++
 					iter.Next()
 				}
+				_ = iter.Close()
 			}
 		}(r)
 	}

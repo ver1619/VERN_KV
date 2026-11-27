@@ -3,6 +3,7 @@ package engine
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
@@ -183,7 +184,7 @@ func TestCredentialHashAndVerify(t *testing.T) {
 	if err != nil {
 		t.Fatalf("expected .vault.key file: %v", err)
 	}
-	if info.Mode().Perm() != 0600 {
+	if runtime.GOOS != "windows" && info.Mode().Perm() != 0600 {
 		t.Fatalf("expected .vault.key mode 0600, got %o", info.Mode().Perm())
 	}
 }

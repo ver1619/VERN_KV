@@ -4,7 +4,11 @@ import "testing"
 
 func TestRangeScanSnapshot(t *testing.T) {
 	dir := t.TempDir()
-	db, _ := Open(dir)
+	db, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
 
 	db.Put([]byte("a"), []byte("1"))
 	db.Put([]byte("b"), []byte("2"))
@@ -19,6 +23,7 @@ func TestRangeScanSnapshot(t *testing.T) {
 		[]byte("d"),
 		&ReadOptions{Snapshot: snap},
 	)
+	defer it.Close()
 
 	it.SeekToFirst()
 

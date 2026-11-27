@@ -242,6 +242,7 @@ func TestScanWithSnapshot(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer it.Close()
 
 	count := 0
 	it.SeekToFirst()

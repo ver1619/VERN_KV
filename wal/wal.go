@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"sync"
@@ -203,7 +204,14 @@ func (w *WAL) Truncate(cutoffSeq uint64) error {
 		return nil
 	}
 
-	dir, err := os.Open(w.dir)
+	return syncDir(w.dir)
+}
+
+func syncDir(path string) error {
+	if runtime.GOOS == "windows" {
+		return nil
+	}
+	dir, err := os.Open(path)
 	if err != nil {
 		return err
 	}

@@ -26,12 +26,14 @@ func TestOpenPutGet(t *testing.T) {
 	if string(val) != "v1" {
 		t.Fatalf("unexpected value")
 	}
+	_ = db.Close()
 
 	// Restart
 	db2, err := engine.Open(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer db2.Close()
 
 	val2, err := db2.Get([]byte("k1"))
 	if err != nil {

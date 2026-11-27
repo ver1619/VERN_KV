@@ -9,6 +9,7 @@ func TestSnapshotCapturesSequence(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer db.Close()
 
 	db.Put([]byte("a"), []byte("1"))
 	db.Put([]byte("b"), []byte("2"))
@@ -27,7 +28,11 @@ func TestSnapshotCapturesSequence(t *testing.T) {
 func TestSnapshotIsImmutable(t *testing.T) {
 	dir := t.TempDir()
 
-	db, _ := Open(dir)
+	db, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
 	db.Put([]byte("x"), []byte("1"))
 
 	snap := db.GetSnapshot()

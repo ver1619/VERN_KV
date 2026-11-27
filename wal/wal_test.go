@@ -12,6 +12,7 @@ func TestWALAppendAndRotate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer w.Close()
 
 	batch := Batch{
 		SeqStart: 1,
@@ -59,6 +60,7 @@ func TestWALReopen(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer w2.Close()
 
 	if len(w2.Segments()) == 0 {
 		t.Fatalf("expected existing WAL segments")

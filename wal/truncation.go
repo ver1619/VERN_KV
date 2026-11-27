@@ -56,12 +56,7 @@ func Truncate(walDir string, cutoffSeq uint64) error {
 	}
 
 	// Ensure directory durability
-	dir, err := os.Open(walDir)
-	if err != nil {
-		return err
-	}
-	defer dir.Close()
-	return dir.Sync()
+	return syncDir(walDir)
 }
 
 func segmentMaxSeq(path string) (uint64, bool, error) {

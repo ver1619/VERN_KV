@@ -15,14 +15,16 @@
   >
 </p>
 
-An embeddable, pure-Go **LSM-Tree Key-Value & Vector Search Database** (`v1.0.0`) for **Linux and Windows**, featuring an interactive CLI (`vernkv-cli`), a dual-protocol network server (`vernkv-server` over **Redis RESP2 TCP** and **HTTP JSON REST**), a pure-Go vector index (`Flat` and `HNSW`), and a zero-dependency **Python AI SDK (`vernkv`)**.
+An embeddable, pure-Go **LSM-Tree Key-Value & Vector Search Database** for **Linux and Windows**, with a CLI, HTTP/RESP2 server, and Python AI SDK (`vernkv`).
 
 ---
 
 ## Architecture
 
+<div align="center">
+
 ```mermaid
-flowchart LR
+flowchart TD
     Clients["Clients (Python vernkv / CLI / HTTP REST / RESP2 / Go)"]
     Server["Network Server (server/) & CLI (cmd/)"]
     Engine["Core Engine (engine/) + Cross-Process LOCK + kv_vault"]
@@ -39,6 +41,8 @@ flowchart LR
     Vec -.->|"Atomic WriteBatch (_vec:, _vmeta:, _vdoc:)"| Engine
     Mem -->|"Flush & Compaction"| SST --> Man
 ```
+
+</div>
 
 ---
 

@@ -12,6 +12,25 @@ import (
 // Phase 10: Chaos & Fault-Injection Tests
 // ──────────────────────────────────────────────────────────────────────────────
 
+// simulateCrashForTest releases open OS file handles without running DB.Close()
+// shutdown hooks so in-process crash recovery tests work on Windows too.
+func (db *DB) simulateCrashForTest() {
+	db.closed.Store(true)
+	db.writeWg.Wait()
+	db.bgWg.Wait()
+	if db.tableCache != nil {
+		db.tableCache.CloseAll()
+	}
+	if db.wal != nil {
+		_ = db.wal.Close()
+	}
+	if db.manifest != nil {
+		_ = db.manifest.Close()
+	}
+	_ = releaseFileLock(db.lockFile)
+	db.lockFile = nil
+}
+
 // TestChaosRandomCrashRecovery simulates an abrupt server crash (killing process without Close())
 // and verifies that re-opening the database recovers all WAL-committed entries.
 func TestChaosRandomCrashRecovery(t *testing.T) {
@@ -34,7 +53,8 @@ func TestChaosRandomCrashRecovery(t *testing.T) {
 				t.Fatalf("Put failed before crash at %d: %v", i, err)
 			}
 		}
-		// Intentionally skip db.Close() to simulate abrupt power outage/SIGKILL
+		// Skip graceful db.Close() while releasing raw Windows/POSIX OS handles.
+		db.simulateCrashForTest()
 	}
 
 	// Step 2: Re-open DB and verify recovery from WAL

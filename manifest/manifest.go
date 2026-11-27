@@ -4,6 +4,7 @@ package manifest
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 )
 
 // Manifest tracks DB state changes.
@@ -66,7 +67,14 @@ func Rewrite(path string, records []Record) error {
 	if err := os.Rename(tmpPath, path); err != nil {
 		return err
 	}
-	dir, err := os.Open(filepath.Dir(path))
+	return syncDir(filepath.Dir(path))
+}
+
+func syncDir(path string) error {
+	if runtime.GOOS == "windows" {
+		return nil
+	}
+	dir, err := os.Open(path)
 	if err != nil {
 		return err
 	}

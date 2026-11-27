@@ -14,12 +14,18 @@ func TestRecoveryIsDeterministic(t *testing.T) {
 	db.Put([]byte("y"), []byte("2"))
 	db.Close()
 
-	db1, _ := engine.Open(dir)
-	defer db1.Close()
-	db2, _ := engine.Open(dir)
-	defer db2.Close()
-
+	db1, err := engine.Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
 	v1, _ := db1.Get([]byte("x"))
+	_ = db1.Close()
+
+	db2, err := engine.Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db2.Close()
 	v2, _ := db2.Get([]byte("x"))
 
 	if string(v1) != string(v2) {

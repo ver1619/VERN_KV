@@ -8,6 +8,7 @@ func TestSnapshotIteratorStability(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer db.Close()
 
 	db.Put([]byte("a"), []byte("1"))
 	db.Put([]byte("b"), []byte("2"))
@@ -17,6 +18,7 @@ func TestSnapshotIteratorStability(t *testing.T) {
 	db.Put([]byte("c"), []byte("3"))
 
 	it, _ := db.NewIterator(&ReadOptions{Snapshot: snap})
+	defer it.Close()
 	it.SeekToFirst()
 
 	var keys []string
@@ -35,13 +37,18 @@ func TestSnapshotIteratorStability(t *testing.T) {
 
 func TestIteratorDeleteVisibility(t *testing.T) {
 	dir := t.TempDir()
-	db, _ := Open(dir)
+	db, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
 
 	db.Put([]byte("x"), []byte("1"))
 	snap := db.GetSnapshot()
 	db.Delete([]byte("x"))
 
 	it, _ := db.NewIterator(&ReadOptions{Snapshot: snap})
+	defer it.Close()
 	it.SeekToFirst()
 
 	if !it.Valid() {
