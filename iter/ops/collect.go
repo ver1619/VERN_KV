@@ -1,14 +1,17 @@
+// Collect consumes a core.Iterator[T] into a materialized Go slice.
 package ops
 
-import "vernkv/iter/core"
+import "github.com/ver1619/VERN_KV/iter/core"
 
 // Collect consumes an iterator and returns all elements as a slice.
 // If the iterator implements core.SizedIterator, the slice is pre-allocated.
 func Collect[T any](it core.Iterator[T]) []T {
-	var result []T
+	result := []T{}
 
 	if sized, ok := it.(core.SizedIterator); ok {
-		result = make([]T, 0, sized.Len())
+		if n := sized.Len(); n > 0 {
+			result = make([]T, 0, n)
+		}
 	}
 
 	for {

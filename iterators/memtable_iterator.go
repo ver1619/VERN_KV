@@ -1,6 +1,7 @@
+// Cursor adapter exposing an in-memory skip-list Memtable through InternalIterator.
 package iterators
 
-import "vernkv/memtable"
+import "github.com/ver1619/VERN_KV/memtable"
 
 // MemtableIterator provides an iterator interface for the memtable.
 type MemtableIterator struct {

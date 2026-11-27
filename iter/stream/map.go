@@ -1,6 +1,7 @@
+// Fluent Stream.Map adapter delegating element transforms to iter/ops.
 package stream
 
-import "vernkv/iter/ops"
+import "github.com/ver1619/VERN_KV/iter/ops"
 
 // Map returns a new Stream with each element transformed by fn.
 // For type-changing transformations (A → B), use the free function MapTo.

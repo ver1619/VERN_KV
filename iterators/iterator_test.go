@@ -4,9 +4,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"vernkv/internal"
-	"vernkv/memtable"
-	"vernkv/sstable"
+	"github.com/ver1619/VERN_KV/internal"
+	"github.com/ver1619/VERN_KV/memtable"
+	"github.com/ver1619/VERN_KV/sstable"
 )
 
 func TestMergeMemtableAndSSTable(t *testing.T) {

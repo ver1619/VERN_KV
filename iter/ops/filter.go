@@ -1,6 +1,7 @@
+// Filter lazily yields only elements from a core.Iterator[T] matching a predicate.
 package ops
 
-import "vernkv/iter/core"
+import "github.com/ver1619/VERN_KV/iter/core"
 
 // FilterIterator yields only elements that satisfy a predicate.
 type FilterIterator[T any] struct {

@@ -1,9 +1,10 @@
+// Min-heap multi-way merge iterator combining memtables and SSTable levels in InternalKey sort order.
 package iterators
 
 import (
 	"bytes"
 
-	"vernkv/internal"
+	"github.com/ver1619/VERN_KV/internal"
 )
 
 // MergeIterator merges multiple sorted iterators into one.
@@ -32,6 +33,15 @@ func NewMergeIterator(children []InternalIterator, deduplicate bool) *MergeItera
 func (m *MergeIterator) SeekToFirst() {
 	for i, it := range m.iters {
 		it.SeekToFirst()
+		m.valid[i] = it.Valid()
+	}
+	m.initialized = true
+	m.advance()
+}
+
+func (m *MergeIterator) Seek(key []byte) {
+	for i, it := range m.iters {
+		it.Seek(key)
 		m.valid[i] = it.Valid()
 	}
 	m.initialized = true

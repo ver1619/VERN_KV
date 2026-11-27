@@ -1,6 +1,7 @@
+// TakeWhile lazily yields elements while a predicate holds, stopping cleanly once false.
 package ops
 
-import "vernkv/iter/core"
+import "github.com/ver1619/VERN_KV/iter/core"
 
 // TakeWhileIterator yields elements while the predicate returns true.
 // Stops permanently on the first element that fails the predicate.

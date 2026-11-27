@@ -1,6 +1,7 @@
+// Short-circuiting Any, All, and None predicate evaluators over core.Iterator[T].
 package ops
 
-import "vernkv/iter/core"
+import "github.com/ver1619/VERN_KV/iter/core"
 
 // Any returns true if at least one element satisfies pred. Short-circuits on first match.
 func Any[T any](it core.Iterator[T], pred func(T) bool) bool {

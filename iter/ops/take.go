@@ -1,6 +1,7 @@
+// Take lazily yields at most n elements from a core.Iterator[T].
 package ops
 
-import "vernkv/iter/core"
+import "github.com/ver1619/VERN_KV/iter/core"
 
 // TakeIterator yields at most n elements from the underlying iterator.
 type TakeIterator[T any] struct {

@@ -1,6 +1,7 @@
+// Fluent Stream control combinators (Take, Skip, TakeWhile, DropWhile) delegating to iter/ops.
 package stream
 
-import "vernkv/iter/ops"
+import "github.com/ver1619/VERN_KV/iter/ops"
 
 // Take returns a new Stream that yields at most n elements.
 func (s Stream[T]) Take(n int) Stream[T] {
@@ -20,11 +21,6 @@ func (s Stream[T]) TakeWhile(pred func(T) bool) Stream[T] {
 // DropWhile returns a new Stream that skips elements while pred is satisfied, then yields the rest.
 func (s Stream[T]) DropWhile(pred func(T) bool) Stream[T] {
 	return Stream[T]{it: ops.DropWhile(s.it, pred)}
-}
-
-// Chain returns a new Stream that yields all elements from this stream, then all from other.
-func (s Stream[T]) Chain(other Stream[T]) Stream[T] {
-	return Stream[T]{it: ops.Chain(s.it, other.it)}
 }
 
 // ForEach consumes the stream and applies fn to each element.

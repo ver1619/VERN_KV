@@ -2,7 +2,7 @@
 // filters, terminal operations, and relational joins.
 package ops
 
-import "vernkv/iter/core"
+import "github.com/ver1619/VERN_KV/iter/core"
 
 // MapIterator applies a transformation function to each element.
 type MapIterator[A, B any] struct {

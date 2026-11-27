@@ -1,6 +1,7 @@
+// Snapshot sequence filter hiding record versions newer than a target ReadSeq watermark.
 package iterators
 
-import "vernkv/internal"
+import "github.com/ver1619/VERN_KV/internal"
 
 // VersionFilterIterator hides records with sequence numbers higher than readSeq.
 type VersionFilterIterator struct {
@@ -25,6 +26,11 @@ func NewVersionFilterIterator(
 
 func (it *VersionFilterIterator) SeekToFirst() {
 	it.child.SeekToFirst()
+	it.advance()
+}
+
+func (it *VersionFilterIterator) Seek(key []byte) {
+	it.child.Seek(key)
 	it.advance()
 }
 

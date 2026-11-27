@@ -1,6 +1,7 @@
+// Fluent Stream terminal consumers (Collect, Count, Reduce, ForEach, Any, All, None) delegating to iter/ops.
 package stream
 
-import "vernkv/iter/ops"
+import "github.com/ver1619/VERN_KV/iter/ops"
 
 // Reduce consumes the stream and folds all elements into a single value.
 func (s Stream[T]) Reduce(init T, fn func(acc, val T) T) T {
