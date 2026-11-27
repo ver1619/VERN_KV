@@ -1,5 +1,6 @@
 /bin/
 /dist/
+/pypi-dist/
 *.exe
 *.out
 *.test
@@ -7,25 +8,33 @@
 *.dll
 *.so
 *.dylib
-*.out
 
 # Editor / OS junk
 .vscode/
 .idea/
 *.swp
+*.orig
 *~
 .DS_Store
 Thumbs.db
+*:Zone.Identifier
+*.Zone.Identifier
+*Zone.Identifier*
 
 # Logs & temp files
 *.log
 *.tmp
+*.bak
 tmp/
 temp/
 
-# Database runtime data (generated at runtime, NOT source)
+# Database runtime & vault secrets (never commit live DBs or keys)
 data/
 **/data/
+kv_vault/
+**/kv_vault/
+.vault.key
+.credentials
 MANIFEST
 *.sst
 *.wal
@@ -35,13 +44,25 @@ LOG
 LOG.old
 .log
 
+# Python / Packaging artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+*.whl
+
 # Profiling / coverage
 *.prof
 coverage.out
+.coverage
 
 # Go workspace / tooling
 go.work
 go.work.sum
-
-# Notes
-dev
