@@ -1,4 +1,4 @@
-# VernKV AI (`v1.0.0`) — Dedicated `uv` Project & Manual Test Guide
+# VernKV AI (`v1.0.0.post1`) — Dedicated `uv` Project & Manual Test Guide
 
 Complete step-by-step guide to create a **dedicated standalone Python repository** (`~/vern_ai_workspace`) managed with **`uv`**, organize individual `.py` test scripts for each Vern AI capability, and run them manually—with **no Redis installed** and **zero external Python dependencies required**.
 
@@ -22,17 +22,17 @@ curl --version | head -n 1
 
 ---
 
-## 1. Build the `vernkv v1.0.0` Wheel (Inside `VERN_KV` Repo)
+## 1. Build the `vernkv v1.0.0.post1` Wheel (Inside `VERN_KV` Repo)
 
 From the root of your `VERN_KV` repository:
 
 ```bash
 export VERNKV_REPO="$(pwd)"
 make wheel
-ls -lh "$VERNKV_REPO/dist"/vernkv-1.0.0-*.whl
+ls -lh "$VERNKV_REPO/dist"/vernkv-1.0.0.post1-*.whl
 ```
 
-This builds `vernkv-1.0.0-py3-none-*.whl` with the compiled `vernkv-server` binary already bundled inside.
+This builds `vernkv-1.0.0.post1-py3-none-*.whl` with the compiled `vernkv-server` binary already bundled inside.
 
 ---
 
@@ -48,8 +48,8 @@ cd ~/vern_ai_workspace
 uv init --name vern-ai-workspace --no-readme
 rm -f main.py hello.py
 
-# Install vernkv v1.0.0 wheel into this dedicated project
-uv add "$VERNKV_REPO/dist"/vernkv-1.0.0-*.whl
+# Install vernkv v1.0.0.post1 wheel into this dedicated project
+uv add "$VERNKV_REPO/dist"/vernkv-1.0.0.post1-*.whl
 # (Tip: if you are actively editing sdk/python/ code, use editable install instead:
 #  uv add --editable "$VERNKV_REPO/sdk/python")
 

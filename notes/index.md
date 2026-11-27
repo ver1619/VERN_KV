@@ -1,6 +1,6 @@
 # VernKV Documentation Hub
 
-Welcome to the documentation hub for **VernKV (`github.com/ver1619/VERN_KV`)** (`v1.0.0`) — an embeddable, pure-Go **LSM-Tree Key-Value & Vector Search Database** with a zero-dependency **Python AI SDK (`vernkv`)** targeting **Linux and Windows**.
+Welcome to the documentation hub for **VernKV (`github.com/ver1619/VERN_KV`)** (`v1.0.0.post1`) — an embeddable, pure-Go **LSM-Tree Key-Value & Vector Search Database** with a zero-dependency **Python AI SDK (`vernkv`)** targeting **Linux and Windows**.
 
 > [!IMPORTANT]
 > **Windows Users:** Shell commands in these guides use Linux/POSIX Bash syntax (`export`, `mkdir -p`, `cat <<'EOF'`, `source ...`). Please run them in **Git Bash** (included with [Git for Windows](https://gitforwindows.org/)), or see the native PowerShell commands noted in the setup guides.

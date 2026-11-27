@@ -1,4 +1,4 @@
-# Getting Started with VernKV (`v1.0.0`)
+# Getting Started with VernKV (`v1.0.0.post1`)
 
 VernKV combines a durable key-value database (like SQLite/RocksDB), a fast in-memory/TCP cache server (Redis RESP2 + HTTP REST), and a pure-Go vector search index into a **single portable executable** for **Linux and Windows**.
 
@@ -35,14 +35,14 @@ uvx --from vernkv vernkv-server -db ./my_db -http-addr 127.0.0.1:8080 -resp-addr
 ```
 
 ### Option B — Download Prebuilt Binaries (No Go Required)
-Download the **v1.0.0** binary for your OS from GitHub Releases (`https://github.com/ver1619/VERN_KV/releases`):
+Download the **v1.0.0.post1** binary for your OS from GitHub Releases (`https://github.com/ver1619/VERN_KV/releases`):
 - Linux: `vernkv-server-linux-amd64` / `vernkv-server-linux-arm64` (and `vernkv-cli-*`)
 - Windows: `vernkv-server-windows-amd64.exe` (and `vernkv-cli-windows-amd64.exe`)
 
 ### Option C — Install via Go (`Go 1.25+`)
 ```bash
-go install github.com/ver1619/VERN_KV/cmd/vernkv-server@v1.0.0
-go install github.com/ver1619/VERN_KV/cmd/vernkv-cli@v1.0.0
+go install github.com/ver1619/VERN_KV/cmd/vernkv-server@v1.0.0.post1
+go install github.com/ver1619/VERN_KV/cmd/vernkv-cli@v1.0.0.post1
 ```
 
 ### Option D — Build From a Cloned Repository

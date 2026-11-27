@@ -2,7 +2,7 @@
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/ver1619/VERN_KV.svg?style=flat-square)](https://pkg.go.dev/github.com/ver1619/VERN_KV)
 ![Go Version](https://img.shields.io/badge/Go-1.25%2B-1f2937?logo=go&logoColor=00ADD8&style=flat-square)
-![PyPI Package](https://img.shields.io/badge/PyPI-vernkv%20v1.0.0-3775A9?logo=pypi&logoColor=white&style=flat-square)
+![PyPI Package](https://img.shields.io/badge/PyPI-vernkv%20v1.0.0.post1-3775A9?logo=pypi&logoColor=white&style=flat-square)
 [![Documentation](https://img.shields.io/badge/Documentation-notes%2Findex.md-2563eb?style=flat-square&logo=readthedocs&logoColor=white)](notes/index.md)
 ![Platforms](https://img.shields.io/badge/Platforms-Linux%20%7C%20Windows-0f766e?style=flat-square)
 [![License](https://img.shields.io/badge/License-Apache%202.0-eab308?style=flat-square)](LICENSE)
@@ -57,11 +57,11 @@ flowchart TD
 pip install vernkv / uv add vernkv
 ```
 
-- **Go (`v1.0.0` binaries or library import):**
+- **Go (`v1.0.0.post1` binaries or library import):**
 
 ```bash
-go install github.com/ver1619/VERN_KV/cmd/vernkv-server@v1.0.0
-go get github.com/ver1619/VERN_KV@v1.0.0
+go install github.com/ver1619/VERN_KV/cmd/vernkv-server@v1.0.0.post1
+go get github.com/ver1619/VERN_KV@v1.0.0.post1
 ```
 
 - **From GitHub Source:**

@@ -58,7 +58,7 @@ flowchart LR
     Push["Push / PR to main"] --> CI["Linux & Windows CI Workflow"]
     CI --> Test["Run Go + Python SDK Tests (-W error)"]
 
-    Tag["Push Version Tag (v1.0.0)"] --> Rel["Release Workflow"]
+    Tag["Push Version Tag (v1.0.0.post1)"] --> Rel["Release Workflow"]
     Rel --> Verify["Verify Full Test Suite"]
     Verify --> Cross["Cross-Compile Linux & Windows Artifacts"]
     Cross --> GH["Upload Binaries & Wheels to GitHub Release"]

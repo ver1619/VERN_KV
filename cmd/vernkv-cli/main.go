@@ -1463,7 +1463,7 @@ func execStats(parts []string) {
 	renderEngine := func() {
 		header("ENGINE")
 		row("Uptime", formatUptime(time.Since(startTime)))
-		row("Version", "v1.0.0")
+		row("Version", "v1.0.0.post1")
 		colorRow("State", "RUNNING", "green")
 		if stats.RecoveredFromWAL {
 			colorRow("Recovery", "Replayed WAL on Open", "yellow")

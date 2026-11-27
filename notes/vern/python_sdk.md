@@ -18,7 +18,7 @@ uv add vernkv
 # 2. Or build & install a self-contained wheel from a cloned repository:
 git clone https://github.com/ver1619/VERN_KV.git && cd VERN_KV
 python3 sdk/python/scripts/build_wheels.py --target host --out dist
-uv pip install ./dist/vernkv-1.0.0-*.whl     # or: pip install ./dist/vernkv-1.0.0-*.whl
+uv pip install ./dist/vernkv-1.0.0.post1-*.whl     # or: pip install ./dist/vernkv-1.0.0.post1-*.whl
 
 # 3. Or install editable directly from local checkout (requires Go 1.25+):
 uv add --editable ./sdk/python               # or: pip install -e ./sdk/python
@@ -166,7 +166,7 @@ To test VernKV in your own standalone Python project directory:
 ```bash
 mkdir ~/vern_ai_workspace && cd ~/vern_ai_workspace
 uv init --name vern-ai-workspace --no-readme
-uv add vernkv     # or: uv add /path/to/VERN_KV/dist/vernkv-1.0.0-*.whl
+uv add vernkv     # or: uv add /path/to/VERN_KV/dist/vernkv-1.0.0.post1-*.whl
 uv run python -c "import vernkv; print(vernkv.__all__)"
 ```
 

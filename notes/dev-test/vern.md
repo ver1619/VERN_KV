@@ -1,6 +1,6 @@
-# VernKV (`v1.0.0`) — Beginner End-to-End Sandbox Guide
+# VernKV (`v1.0.0.post1`) — Beginner End-to-End Sandbox Guide
 
-Complete step-by-step guide to build, run, and test **VernKV `v1.0.0`** (`github.com/ver1619/VERN_KV`) from scratch inside an isolated **sandbox folder**—without modifying or leaving any test files in the project root, and **without needing Redis installed**.
+Complete step-by-step guide to build, run, and test **VernKV `v1.0.0.post1`** (`github.com/ver1619/VERN_KV`) from scratch inside an isolated **sandbox folder**—without modifying or leaving any test files in the project root, and **without needing Redis installed**.
 
 ---
 
