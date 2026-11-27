@@ -36,7 +36,12 @@ jobs:
           go test -count=1 -timeout 300s ./engine/... ./server/... ./vector/... ./cmd/...
       - name: Build & test Windows Python wheel
         run: |
+          $ErrorActionPreference = 'Stop'
           python sdk/python/scripts/build_wheels.py --target host --out dist
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m venv .venv
-          .\.venv\Scripts\pip install dist\vernkv-*.whl
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $whl = (Get-Item dist\vernkv-*.whl | Select-Object -First 1 -ExpandProperty FullName)
+          .\.venv\Scripts\pip install $whl
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .\.venv\Scripts\python -W error -B -m unittest discover -s sdk/python/tests -v
