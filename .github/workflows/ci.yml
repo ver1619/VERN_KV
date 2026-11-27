@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run Go & Python test suites
+        run: make test
+
+  test-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run Go vet & tests on Windows
+        run: |
+          go vet ./...
+          go test -count=1 -timeout 300s ./engine/... ./server/... ./vector/... ./cmd/...
+      - name: Build & test Windows Python wheel
+        run: |
+          python sdk/python/scripts/build_wheels.py --target host --out dist
+          python -m venv .venv
+          .\.venv\Scripts\pip install dist\vernkv-*.whl
+          .\.venv\Scripts\python -W error -B -m unittest discover -s sdk/python/tests -v
