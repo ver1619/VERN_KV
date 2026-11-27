@@ -1,3 +1,4 @@
+// Thread-safe in-memory write buffer backed by an ordered SkipList and byte-size accounting.
 package memtable
 
 import (
@@ -5,11 +6,10 @@ import (
 	"sync"
 )
 
-// Memtable is an in-memory state
+// Memtable represents an in-memory storage engine table supporting lock-free reads.
 type Memtable struct {
-	mu       sync.RWMutex
+	mu       sync.Mutex
 	skiplist *Skiplist
-	size     int64
 }
 
 // Entry represents a key-value pair.
@@ -18,42 +18,30 @@ type Entry struct {
 	Value []byte
 }
 
-// RLock acquires the read lock.
-func (m *Memtable) RLock() {
-	m.mu.RLock()
-}
+// RLock is kept for API compatibility. Lock-free reads do not require locking.
+func (m *Memtable) RLock() {}
 
-// RUnlock releases the read lock.
-func (m *Memtable) RUnlock() {
-	m.mu.RUnlock()
-}
+// RUnlock is kept for API compatibility. Lock-free reads do not require locking.
+func (m *Memtable) RUnlock() {}
 
 // New creates a fresh Memtable.
 func New() *Memtable {
 	return &Memtable{
 		skiplist: NewSkiplist(),
-		size:     0,
 	}
 }
 
-// Write path
-// Insert adds a key-value pair.
+// Insert adds or updates a key-value pair (writer lock protected).
 func (m *Memtable) Insert(key []byte, value []byte) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	// Improve approximation logic if needed.
-	estimatedSize := int64(len(key) + len(value) + 16) // Node overhead.
-	m.size += estimatedSize
 	m.skiplist.Insert(key, value)
 }
 
-// Read-only access
-// Get looks for key.
+// Get looks up a key using a lock-free fast path.
 func (m *Memtable) Get(key []byte) ([]byte, bool) {
-	m.mu.RLock()
-	defer m.mu.RUnlock()
-
+	// 100% Lock-free read fast path
 	it := m.skiplist.NewIterator()
 	it.Seek(key)
 	if it.Valid() && bytes.Equal(it.Key(), key) {
@@ -62,21 +50,17 @@ func (m *Memtable) Get(key []byte) ([]byte, bool) {
 	return nil, false
 }
 
-// Size returns the number of entries.
+// Size returns the number of entries (lock-free).
 func (m *Memtable) Size() int {
-	m.mu.RLock()
-	defer m.mu.RUnlock()
 	return m.skiplist.Size()
 }
 
-// ApproximateSize returns estimated memory usage.
+// ApproximateSize returns estimated memory usage (lock-free).
 func (m *Memtable) ApproximateSize() int {
-	m.mu.RLock()
-	defer m.mu.RUnlock()
-	return int(m.size)
+	return m.skiplist.ApproximateSize()
 }
 
-// Iterator returns an iterator over the memtable.
+// Iterator returns an iterator over the memtable (lock-free iteration).
 func (m *Memtable) Iterator() *Iterator {
 	return m.skiplist.NewIterator()
 }

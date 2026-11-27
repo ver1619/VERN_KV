@@ -1,3 +1,4 @@
+// Segmented Write-Ahead Log manager coordinating log rotation, optional fsync durability, and replay discovery.
 package wal
 
 import (
@@ -158,6 +159,56 @@ func (w *WAL) Stats() WALStats {
 		ActiveName:   activeName,
 		SyncWrites:   w.syncWrites,
 	}
+}
+
+// Truncate safely closes and removes non-active WAL segments whose records are all <= cutoffSeq.
+func (w *WAL) Truncate(cutoffSeq uint64) error {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+
+	var nums []uint64
+	for n := range w.segments {
+		if n == w.activeNum {
+			continue
+		}
+		nums = append(nums, n)
+	}
+	sort.Slice(nums, func(i, j int) bool { return nums[i] < nums[j] })
+
+	var removed bool
+	for _, n := range nums {
+		path := w.segmentPath(n)
+		maxSeq, ok, err := segmentMaxSeq(path)
+		if err != nil {
+			return err
+		}
+		if !ok {
+			// Stop on corruption to avoid dropping unrecovered records.
+			break
+		}
+		if maxSeq <= cutoffSeq {
+			seg := w.segments[n]
+			_ = seg.Close()
+			if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+				return err
+			}
+			delete(w.segments, n)
+			removed = true
+		} else {
+			break
+		}
+	}
+
+	if !removed {
+		return nil
+	}
+
+	dir, err := os.Open(w.dir)
+	if err != nil {
+		return err
+	}
+	defer dir.Close()
+	return dir.Sync()
 }
 
 /* ---------- Internal Helpers ---------- */

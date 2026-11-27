@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"vernkv/internal"
+	"github.com/ver1619/VERN_KV/internal"
 )
 
 // ikey encodes an internal key for testing.
@@ -19,8 +19,8 @@ func TestSkiplistInsertAndIterator(t *testing.T) {
 	sl.Insert(ikey("b", 1), []byte("v2"))
 	sl.Insert(ikey("c", 1), []byte("v3"))
 
-	if sl.count != 3 {
-		t.Fatalf("expected count 3, got %d", sl.count)
+	if sl.Size() != 3 {
+		t.Fatalf("expected count 3, got %d", sl.Size())
 	}
 
 	it := sl.NewIterator()
@@ -62,8 +62,8 @@ func TestSkiplistInsertDuplicateUpdates(t *testing.T) {
 	sl.Insert(key, []byte("new"))
 
 	// Same internal key updates existing node.
-	if sl.count != 1 {
-		t.Fatalf("expected count 1 after update, got %d", sl.count)
+	if sl.Size() != 1 {
+		t.Fatalf("expected count 1 after update, got %d", sl.Size())
 	}
 
 	it := sl.NewIterator()
@@ -145,8 +145,8 @@ func TestSkiplistLargeInsert(t *testing.T) {
 		sl.Insert(k, []byte(fmt.Sprintf("val%04d", i)))
 	}
 
-	if sl.count != n {
-		t.Fatalf("expected count %d, got %d", n, sl.count)
+	if sl.Size() != n {
+		t.Fatalf("expected count %d, got %d", n, sl.Size())
 	}
 
 	// Verify sorted order via iterator.

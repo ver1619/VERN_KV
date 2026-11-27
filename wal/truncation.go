@@ -1,3 +1,4 @@
+// Safe WAL segment garbage collection removing obsolete log segments already flushed to SSTables.
 package wal
 
 import (
@@ -33,27 +34,13 @@ func Truncate(walDir string, cutoffSeq uint64) error {
 			break
 		}
 
-		data, err := os.ReadFile(path)
+		maxSeq, ok, err := segmentMaxSeq(path)
 		if err != nil {
 			return err
 		}
-
-		var maxSeq uint64
-		offset := 0
-
-		for offset < len(data) {
-			batch, n, err := DecodeRecord(data[offset:])
-			if err != nil {
-				// Stop on corruption
-				return nil
-			}
-
-			batchMax := batch.SeqStart + uint64(len(batch.Records)) - 1
-			if batchMax > maxSeq {
-				maxSeq = batchMax
-			}
-
-			offset += n
+		if !ok {
+			// Stop on corruption
+			return nil
 		}
 
 		if maxSeq <= cutoffSeq {
@@ -75,4 +62,30 @@ func Truncate(walDir string, cutoffSeq uint64) error {
 	}
 	defer dir.Close()
 	return dir.Sync()
+}
+
+func segmentMaxSeq(path string) (uint64, bool, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return 0, false, err
+	}
+
+	var maxSeq uint64
+	offset := 0
+
+	for offset < len(data) {
+		batch, n, err := DecodeRecord(data[offset:])
+		if err != nil {
+			return 0, false, nil
+		}
+		if len(batch.Records) > 0 {
+			batchMax := batch.SeqStart + uint64(len(batch.Records)) - 1
+			if batchMax > maxSeq {
+				maxSeq = batchMax
+			}
+		}
+		offset += n
+	}
+
+	return maxSeq, true, nil
 }

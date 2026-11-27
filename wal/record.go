@@ -1,3 +1,4 @@
+// Binary CRC32-checksummed WAL record framing for logical Put, Delete, and TTL batch entries.
 package wal
 
 import (
@@ -45,10 +46,13 @@ func EncodeRecord(batch Batch) ([]byte, error) {
 		if len(r.Key) == 0 {
 			return nil, errors.New("empty key")
 		}
+		if r.Type != LogicalTypePut && r.Type != LogicalTypeDelete && r.Type != LogicalTypeTTL {
+			return nil, errors.New("unknown wal logical record type")
+		}
 
 		binary.Write(&payload, binary.LittleEndian, uint32(len(r.Key)))
 
-		if r.Type == logicalTypeDelete {
+		if r.Type == LogicalTypeDelete {
 			binary.Write(&payload, binary.LittleEndian, uint32(0))
 		} else {
 			binary.Write(&payload, binary.LittleEndian, uint32(len(r.Value)))
@@ -57,7 +61,7 @@ func EncodeRecord(batch Batch) ([]byte, error) {
 		payload.WriteByte(r.Type)
 		payload.Write(r.Key)
 
-		if r.Type == logicalTypePut {
+		if r.Type == LogicalTypePut || r.Type == LogicalTypeTTL {
 			payload.Write(r.Value)
 		}
 	}
@@ -109,8 +113,14 @@ func DecodeRecord(data []byte) (Batch, int, error) {
 
 	seqStart := binary.LittleEndian.Uint64(header[4:])
 	count := binary.LittleEndian.Uint32(header[12:])
+	if count == 0 {
+		return Batch{}, 0, errInvalidRecord
+	}
 
 	payload := data[24:total]
+	if uint64(count)*9 > uint64(len(payload)) {
+		return Batch{}, 0, errInvalidRecord
+	}
 	records := make([]LogicalRecord, 0, count)
 
 	offset := 0
@@ -124,7 +134,11 @@ func DecodeRecord(data []byte) (Batch, int, error) {
 		typ := payload[offset+8]
 		offset += 9
 
-		if offset+int(keyLen) > len(payload) {
+		if typ != LogicalTypePut && typ != LogicalTypeDelete && typ != LogicalTypeTTL {
+			return Batch{}, 0, errInvalidRecord
+		}
+
+		if uint64(keyLen) > uint64(len(payload)-offset) {
 			return Batch{}, 0, errInvalidRecord
 		}
 
@@ -133,8 +147,8 @@ func DecodeRecord(data []byte) (Batch, int, error) {
 		offset += int(keyLen)
 
 		var value []byte
-		if typ == logicalTypePut {
-			if offset+int(valLen) > len(payload) {
+		if typ == LogicalTypePut || typ == LogicalTypeTTL {
+			if uint64(valLen) > uint64(len(payload)-offset) {
 				return Batch{}, 0, errInvalidRecord
 			}
 			value = make([]byte, valLen)
@@ -147,6 +161,10 @@ func DecodeRecord(data []byte) (Batch, int, error) {
 			Value: value,
 			Type:  typ,
 		})
+	}
+
+	if offset != len(payload) {
+		return Batch{}, 0, errInvalidRecord
 	}
 
 	return Batch{

@@ -49,3 +49,36 @@ func mustEncode(seq uint64) []byte {
 	}
 	return b
 }
+
+func TestWALMethodTruncateCleansHandlesAndStats(t *testing.T) {
+	dir := t.TempDir()
+	w, err := OpenWAL(dir, 40, false) // one ~37B record fits per segment; next append rotates
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer w.Close()
+
+	for seq := uint64(1); seq <= 3; seq++ {
+		if err := w.Append(Batch{
+			SeqStart: seq,
+			Records:  []LogicalRecord{{Key: []byte("k"), Value: []byte("val"), Type: LogicalTypePut}},
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if stats := w.Stats(); stats.SegmentCount != 3 {
+		t.Fatalf("expected 3 segments before truncate, got %d", stats.SegmentCount)
+	}
+
+	if err := w.Truncate(2); err != nil {
+		t.Fatalf("w.Truncate failed: %v", err)
+	}
+
+	if stats := w.Stats(); stats.SegmentCount != 1 {
+		t.Fatalf("expected 1 segment in WAL.Stats() after truncate, got %d", stats.SegmentCount)
+	}
+	if segs := w.Segments(); len(segs) != 1 {
+		t.Fatalf("expected 1 segment in WAL.Segments() after truncate, got %d", len(segs))
+	}
+}

@@ -3,7 +3,7 @@ package memtable
 import (
 	"testing"
 
-	"vernkv/internal"
+	"github.com/ver1619/VERN_KV/internal"
 )
 
 func TestMemtableInsertAndSize(t *testing.T) {
@@ -65,5 +65,42 @@ func TestMemtableStoresTombstone(t *testing.T) {
 
 	if mt.Size() != 2 {
 		t.Fatalf("expected both value and tombstone stored")
+	}
+}
+
+func TestConcurrentLockFreeReads(t *testing.T) {
+	mt := New()
+	const numKeys = 1000
+
+	// Seed initial data
+	for i := 0; i < numKeys; i++ {
+		k := internal.EncodeInternalKey([]byte(string(rune(i))), uint64(i+1), internal.RecordTypeValue)
+		mt.Insert(k, []byte("init"))
+	}
+
+	done := make(chan bool)
+
+	// Writer goroutine mutating keys concurrently
+	go func() {
+		for i := 0; i < 5000; i++ {
+			k := internal.EncodeInternalKey([]byte(string(rune(i%numKeys))), uint64(i+numKeys), internal.RecordTypeValue)
+			mt.Insert(k, []byte("updated"))
+		}
+		done <- true
+	}()
+
+	// 10 Concurrent reader goroutines performing lock-free reads
+	for r := 0; r < 10; r++ {
+		go func(readerID int) {
+			for i := 0; i < 5000; i++ {
+				targetKey := internal.EncodeInternalKey([]byte(string(rune(i%numKeys))), uint64(i+numKeys), internal.RecordTypeValue)
+				mt.Get(targetKey)
+			}
+			done <- true
+		}(r)
+	}
+
+	for i := 0; i < 11; i++ {
+		<-done
 	}
 }

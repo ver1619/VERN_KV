@@ -1,9 +1,11 @@
+// Lock-free-read probabilistic SkipList ordered by internal.Comparator for memtable storage and seeks.
 package memtable
 
 import (
 	"math/rand"
+	"sync/atomic"
 
-	"vernkv/internal"
+	"github.com/ver1619/VERN_KV/internal"
 )
 
 const (
@@ -13,27 +15,55 @@ const (
 
 type Node struct {
 	key   []byte
-	value []byte
-	next  []*Node
+	value atomic.Pointer[[]byte]
+	next  []atomic.Pointer[Node]
 }
 
-// Skiplist is a probabilistic sorted list.
+func newNode(key, value []byte, level int) *Node {
+	n := &Node{
+		key:  key,
+		next: make([]atomic.Pointer[Node], level),
+	}
+	n.value.Store(&value)
+	return n
+}
+
+func (n *Node) getValue() []byte {
+	v := n.value.Load()
+	if v == nil {
+		return nil
+	}
+	return *v
+}
+
+func (n *Node) setValue(value []byte) {
+	n.value.Store(&value)
+}
+
+func (n *Node) getNext(level int) *Node {
+	return n.next[level].Load()
+}
+
+func (n *Node) setNext(level int, next *Node) {
+	n.next[level].Store(next)
+}
+
+// Skiplist is a probabilistic sorted list supporting lock-free concurrent reads.
 type Skiplist struct {
 	head      *Node
-	level     int
-	count     int
-	sizeBytes int
+	level     atomic.Int32
+	count     atomic.Int64
+	sizeBytes atomic.Int64
 	cmp       internal.Comparator
 }
 
 func NewSkiplist() *Skiplist {
-	return &Skiplist{
-		head: &Node{
-			next: make([]*Node, maxLevel),
-		},
-		level: 1,
-		cmp:   internal.Comparator{},
+	sl := &Skiplist{
+		head: newNode(nil, nil, maxLevel),
+		cmp:  internal.Comparator{},
 	}
+	sl.level.Store(1)
+	return sl
 }
 
 // Generate random level.
@@ -48,62 +78,63 @@ func randomLevel() int {
 func (s *Skiplist) Insert(key, value []byte) {
 	update := make([]*Node, maxLevel)
 	current := s.head
+	currLevel := int(s.level.Load())
 
-	// Find position.
-	for i := s.level - 1; i >= 0; i-- {
-		for current.next[i] != nil && s.cmp.Compare(current.next[i].key, key) < 0 {
-			current = current.next[i]
+	// Find insertion position.
+	for i := currLevel - 1; i >= 0; i-- {
+		next := current.getNext(i)
+		for next != nil && s.cmp.Compare(next.key, key) < 0 {
+			current = next
+			next = current.getNext(i)
 		}
 		update[i] = current
 	}
 
-	current = current.next[0]
+	next0 := current.getNext(0)
 
-	if current != nil && s.cmp.Compare(current.key, key) == 0 {
-		// Update existing.
-		s.sizeBytes -= (len(current.value) - len(value))
-		current.value = value
+	if next0 != nil && s.cmp.Compare(next0.key, key) == 0 {
+		// Update existing node value atomically.
+		oldVal := next0.getValue()
+		diff := int64(len(value)) - int64(len(oldVal))
+		next0.setValue(value)
+		s.sizeBytes.Add(diff)
 		return
 	}
 
-	// Insert new.
+	// Insert new node.
 	lvl := randomLevel()
-	if lvl > s.level {
-		for i := s.level; i < lvl; i++ {
+	if lvl > currLevel {
+		for i := currLevel; i < lvl; i++ {
 			update[i] = s.head
 		}
-		s.level = lvl
+		s.level.Store(int32(lvl))
 	}
 
-	newNode := &Node{
-		key:   key,
-		value: value,
-		next:  make([]*Node, lvl),
-	}
+	node := newNode(key, value, lvl)
 
+	// Set new node's next pointers first.
 	for i := 0; i < lvl; i++ {
-		newNode.next[i] = update[i].next[i]
-		update[i].next[i] = newNode
+		node.setNext(i, update[i].getNext(i))
 	}
 
-	s.count++
-	s.sizeBytes += len(key) + len(value)
+	// Atomically link into the list from level 0 upwards.
+	for i := 0; i < lvl; i++ {
+		update[i].setNext(i, node)
+	}
+
+	s.count.Add(1)
+	s.sizeBytes.Add(int64(len(key) + len(value)))
 }
 
 func (s *Skiplist) Size() int {
-	return s.count
+	return int(s.count.Load())
 }
 
 func (s *Skiplist) ApproximateSize() int {
-	return s.sizeBytes
+	return int(s.sizeBytes.Load())
 }
 
-type iterEntry struct {
-	key   []byte
-	value []byte
-}
-
-// Iterator traverses the Skiplist.
+// Iterator traverses the Skiplist concurrently safely.
 type Iterator struct {
 	list *Skiplist
 	node *Node
@@ -119,24 +150,28 @@ func (s *Skiplist) NewIterator() *Iterator {
 
 // Reset to first element.
 func (it *Iterator) SeekToFirst() {
-	it.node = it.list.head.next[0]
+	it.node = it.list.head.getNext(0)
 }
 
 // Advance to first node >= target.
 func (it *Iterator) Seek(target []byte) {
 	current := it.list.head
-	for i := it.list.level - 1; i >= 0; i-- {
-		for current.next[i] != nil && it.list.cmp.Compare(current.next[i].key, target) < 0 {
-			current = current.next[i]
+	currLevel := int(it.list.level.Load())
+
+	for i := currLevel - 1; i >= 0; i-- {
+		next := current.getNext(i)
+		for next != nil && it.list.cmp.Compare(next.key, target) < 0 {
+			current = next
+			next = current.getNext(i)
 		}
 	}
-	it.node = current.next[0]
+	it.node = current.getNext(0)
 }
 
 // Move to next.
 func (it *Iterator) Next() {
 	if it.node != nil {
-		it.node = it.node.next[0]
+		it.node = it.node.getNext(0)
 	}
 }
 
@@ -158,5 +193,5 @@ func (it *Iterator) Value() []byte {
 	if it.node == nil {
 		return nil
 	}
-	return it.node.value
+	return it.node.getValue()
 }

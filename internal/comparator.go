@@ -1,3 +1,4 @@
+// Internal key comparator ordering records lexicographically by user key and descending by sequence number.
 package internal
 
 import "bytes"

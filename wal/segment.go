@@ -1,3 +1,4 @@
+// Single append-only WAL segment file managing buffered writes, explicit fsync, and clean closure.
 package wal
 
 import (

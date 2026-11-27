@@ -1,3 +1,4 @@
+// Thread-safe bounded LRU Cache implementation storing uncompressed SSTable data blocks in RAM.
 package cache
 
 import (
@@ -12,6 +13,8 @@ type LRUCache struct {
 	usage    int
 	list     *list.List
 	items    map[string]*list.Element
+	hits     uint64
+	misses   uint64
 }
 
 type entry struct {
@@ -33,9 +36,11 @@ func (c *LRUCache) Get(key string) []byte {
 	defer c.mu.Unlock()
 
 	if elem, ok := c.items[key]; ok {
+		c.hits++
 		c.list.MoveToFront(elem)
 		return elem.Value.(*entry).value
 	}
+	c.misses++
 	return nil
 }
 
@@ -73,3 +78,25 @@ func (c *LRUCache) evict() {
 		c.usage -= ent.size
 	}
 }
+
+// Capacity returns the max cache size in bytes.
+func (c *LRUCache) Capacity() int {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.capacity
+}
+
+// Usage returns the current cache usage in bytes.
+func (c *LRUCache) Usage() int {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.usage
+}
+
+// Stats returns the number of hits and misses.
+func (c *LRUCache) Stats() (uint64, uint64) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.hits, c.misses
+}
+

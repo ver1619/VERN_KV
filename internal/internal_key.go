@@ -1,3 +1,4 @@
+// Internal key encoding/decoding attaching 8-byte sequence numbers and record type trailers to user keys.
 package internal
 
 import (
