@@ -109,6 +109,7 @@ func (db *DB) compactLevelLocked(level int) error {
 		for _, it := range sstIters {
 			_ = it.Close()
 		}
+		sstIters = nil
 	}
 	defer closeInputIters()
 
@@ -289,6 +290,9 @@ func (db *DB) compactLevelLocked(level int) error {
 	if err := finishFile(); err != nil {
 		return err
 	}
+
+	// Close input SSTable iterators before deleting obsolete files (required on Windows).
+	closeInputIters()
 
 	// Update manifest.
 	db.mu.Lock()
